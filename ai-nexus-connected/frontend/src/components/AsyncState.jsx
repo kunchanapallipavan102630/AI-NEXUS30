@@ -1,0 +1,1 @@
+export default function AsyncState({loading,error,onRetry,children}){if(loading)return <div className="card text-center">Loading live data…</div>;if(error)return <div className="error">{error} <button className="underline" onClick={onRetry}>Retry</button></div>;return children}

@@ -1,0 +1,6 @@
+import axios from 'axios';
+const api=axios.create({baseURL:import.meta.env.VITE_API_URL||'/api',timeout:15000});
+let refreshPromise=null; const access=()=>localStorage.getItem('access_token');
+api.interceptors.request.use(config=>{const token=access(); if(token) config.headers.Authorization=`Bearer ${token}`; return config;});
+api.interceptors.response.use(r=>r,async error=>{const original=error.config; if(error.response?.status!==401||original?._retry||original.url.includes('/auth/refresh/')) return Promise.reject(normalizeError(error)); original._retry=true; try {refreshPromise??=axios.post(`${api.defaults.baseURL}/auth/refresh/`,{refresh:localStorage.getItem('refresh_token')}).then(({data})=>{localStorage.setItem('access_token',data.access); return data.access;}).finally(()=>{refreshPromise=null;}); const token=await refreshPromise; original.headers.Authorization=`Bearer ${token}`; return api(original);} catch {localStorage.removeItem('access_token');localStorage.removeItem('refresh_token');localStorage.removeItem('user');window.dispatchEvent(new Event('auth:logout'));return Promise.reject(new Error('Your session has expired. Please sign in again.'));}});
+export const normalizeError=e=>new Error(e.response?.data?.detail||Object.values(e.response?.data||{})[0]||e.message||'Something went wrong.'); export default api;

@@ -1,0 +1,1 @@
+import api from './api'; export const machineService={list:p=>api.get('/machines/',{params:p}).then(r=>r.data),create:d=>api.post('/machines/',d).then(r=>r.data),update:(id,d)=>api.put(`/machines/${id}/`,d).then(r=>r.data),remove:id=>api.delete(`/machines/${id}/`)};

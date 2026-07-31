@@ -1,0 +1,1 @@
+import api from './api'; export const profileService={get:()=>api.get('/profile/').then(r=>r.data),update:d=>api.put('/profile/',d).then(r=>r.data),settings:()=>api.get('/settings/').then(r=>r.data),updateSettings:d=>api.put('/settings/',d).then(r=>r.data)};
